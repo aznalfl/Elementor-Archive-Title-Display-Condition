@@ -33,11 +33,12 @@ class Archive_Title_Condition extends Condition_Base {
 		$queried_object = get_queried_object();
 
 		if ( ! ( $queried_object instanceof \WP_Term ) ) {
-			return false;
+			// Not a term archive — "is" can never match, "is not" is always true.
+			return Comparator_Provider::COMPARATOR_IS_NOT === $args['comparator'];
 		}
 
 		$selected_ids = array_map( 'intval', array_column( $args['terms'], 'id' ) );
-		$is_match     = in_array( (int) $queried_object->term_taxonomy_id, $selected_ids, true );
+		$is_match     = in_array( (int) $queried_object->term_id, $selected_ids, true );
 
 		switch ( $args['comparator'] ) {
 			case Comparator_Provider::COMPARATOR_IS:
